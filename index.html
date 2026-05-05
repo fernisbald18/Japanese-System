@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語 System — Learn Japanese</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f5f0e8;
+    --red: #c0392b;
+    --gold: #b8860b;
+    --fade: #8a8070;
+    --light: #e8e0d0;
+    --white: #faf7f2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,0,0,0.04) 39px, rgba(0,0,0,0.04) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,0,0,0.02) 39px, rgba(0,0,0,0.02) 40px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    padding: 60px 0 40px;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .logo-block h1 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -2px;
+  }
+
+  .logo-block h1 .jp {
+    color: var(--red);
+    display: block;
+    font-size: 0.55em;
+    letter-spacing: 4px;
+    font-weight: 400;
+  }
+
+  .logo-block p {
+    margin-top: 12px;
+    font-size: 0.7rem;
+    color: var(--fade);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 32px;
+    align-items: flex-end;
+  }
+
+  .stat {
+    text-align: right;
+  }
+
+  .stat-num {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--red);
+  }
+
+  .stat-label {
+    font-size: 0.6rem;
+    color: var(--fade);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--ink);
+    margin-top: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    border-right: 1px solid var(--ink);
+    padding: 14px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--fade);
+    transition: all 0.2s;
+    white-space: nowrap;
+    position: relative;
+  }
+
+  .tab-btn:first-child { border-left: 1px solid var(--ink); }
+
+  .tab-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .tab-btn:hover:not(.active) {
+    background: var(--light);
+    color: var(--ink);
+  }
+
+  /* PANELS */
+  .panel { display: none; padding: 48px 0 80px; }
+  .panel.active { display: block; }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .section-jp {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.75rem;
+    color: var(--red);
+    letter-spacing: 3px;
+    margin-bottom: 32px;
+  }
+
+  /* ============================
+     PANEL 1: DAILY ROUTINE
+  ============================ */
+  .routine-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .routine-block {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px;
+    border: 1px solid var(--ink);
+    background: var(--white);
+    transition: transform 0.15s;
+  }
+
+  .routine-block:hover { transform: translateX(4px); }
+
+  .routine-time {
+    font-size: 0.65rem;
+    color: var(--fade);
+    letter-spacing: 1px;
+  }
+
+  .routine-content strong {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    display: block;
+  }
+
+  .routine-content span {
+    font-size: 0.65rem;
+    color: var(--fade);
+    letter-spacing: 0.5px;
+  }
+
+  .routine-jp {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1.2rem;
+    color: var(--red);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 0.6rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+    margin-top: 4px;
+  }
+
+  .tag-kana { color: #2c6e8a; }
+  .tag-vocab { color: #7a4f2e; }
+  .tag-grammar { color: #5a3a7e; }
+  .tag-listen { color: #2a6e4a; }
+  .tag-speak { color: var(--red); }
+  .tag-review { color: var(--gold); }
+
+  /* ============================
+     PANEL 2: CURRICULUM
+  ============================ */
+  .phase-block {
+    margin-bottom: 40px;
+    border: 1px solid var(--ink);
+  }
+
+  .phase-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .phase-header h3 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.1rem;
+  }
+
+  .phase-header span {
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: var(--fade);
+    text-transform: uppercase;
+  }
+
+  .phase-body {
+    padding: 24px;
+    background: var(--white);
+  }
+
+  .week-row {
+    display: grid;
+    grid-template-columns: 70px 1fr 1fr 1fr;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--light);
+    align-items: start;
+    font-size: 0.72rem;
+  }
+
+  .week-row:last-child { border-bottom: none; }
+
+  .week-num {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+  }
+
+  .week-col strong {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--fade);
+    margin-bottom: 4px;
+  }
+
+  /* ============================
+     PANEL 3: FLASHCARDS
+  ============================ */
+  .flashcard-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .deck-selector {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .deck-btn {
+    background: none;
+    border: 1px solid var(--ink);
+    padding: 8px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--ink);
+  }
+
+  .deck-btn.active, .deck-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .flashcard {
+    width: 100%;
+    max-width: 500px;
+    height: 280px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+
+  .flashcard-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .flashcard.flipped .flashcard-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--ink);
+    background: var(--white);
+    backface-visibility: hidden;
+    padding: 32px;
+  }
+
+  .card-back {
+    transform: rotateY(180deg);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .card-kana {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--red);
+  }
+
+  .card-back .card-kana { color: #e8c97e; }
+
+  .card-romaji {
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    margin-top: 12px;
+    color: var(--fade);
+  }
+
+  .card-back .card-romaji { color: rgba(245,240,232,0.6); }
+
+  .card-meaning {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  .card-hint {
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 20px;
+    color: var(--fade);
+  }
+
+  .card-back .card-hint { color: rgba(245,240,232,0.4); }
+
+  .card-controls {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .card-btn {
+    flex: 1;
+    padding: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid var(--ink);
+    background: none;
+    color: var(--ink);
+    transition: all 0.2s;
+  }
+
+  .card-btn:hover { background: var(--ink); color: var(--paper); }
+  .card-btn.good { border-color: #2a6e4a; color: #2a6e4a; }
+  .card-btn.good:hover { background: #2a6e4a; color: white; }
+  .card-btn.bad { border-color: var(--red); color: var(--red); }
+  .card-btn.bad:hover { background: var(--red); color: white; }
+
+  .card-counter {
+    font-size: 0.65rem;
+    color: var(--fade);
+    letter-spacing: 2px;
+  }
+
+  /* ============================
+     PANEL 4: CHALLENGES
+  ============================ */
+  .challenge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .challenge-card {
+    border: 1px solid var(--ink);
+    background: var(--white);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .challenge-card::before {
+    content: attr(data-num);
+    position: absolute;
+    top: -10px;
+    right: 10px;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 5rem;
+    font-weight: 800;
+    color: rgba(0,0,0,0.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .challenge-tag {
+    font-size: 0.58rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+
+  .challenge-card h3 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .challenge-card p {
+    font-size: 0.68rem;
+    color: var(--fade);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .challenge-xp {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+
+  .challenge-xp .num { color: var(--gold); font-size: 1rem; }
+
+  .complete-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    background: none;
+    border: 1px solid var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.2s;
+    color: var(--ink);
+  }
+
+  .complete-btn:hover { background: var(--ink); color: var(--paper); }
+  .complete-btn.done { background: #2a6e4a; border-color: #2a6e4a; color: white; }
+
+  /* ============================
+     PANEL 5: TRACKER
+  ============================ */
+  .tracker-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-header {
+    text-align: center;
+    font-size: 0.55rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--fade);
+    padding: 6px 0;
+  }
+
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .cal-day:hover { border-color: var(--ink); }
+  .cal-day.studied { background: var(--ink); color: var(--paper); }
+  .cal-day.today { border: 2px solid var(--red); font-weight: 700; }
+  .cal-day.empty { opacity: 0; pointer-events: none; }
+
+  .streak-display {
+    text-align: center;
+    padding: 32px 24px;
+    border: 1px solid var(--ink);
+    background: var(--white);
+    margin-bottom: 20px;
+  }
+
+  .streak-num {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--red);
+    line-height: 1;
+  }
+
+  .streak-label {
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--fade);
+    margin-top: 4px;
+  }
+
+  .xp-bar-section {
+    border: 1px solid var(--ink);
+    background: var(--white);
+    padding: 20px 24px;
+  }
+
+  .xp-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--fade);
+    margin-bottom: 10px;
+  }
+
+  .xp-track {
+    height: 6px;
+    background: var(--light);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .xp-fill {
+    height: 100%;
+    background: var(--ink);
+    transition: width 0.5s ease;
+  }
+
+  .level-name {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  /* ============================
+     PANEL 6: PHRASES
+  ============================ */
+  .phrase-list {
+    display: grid;
+    gap: 0;
+  }
+
+  .phrase-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--light);
+  }
+
+  .phrase-row:first-child {
+    border-top: 1px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .phrase-cell {
+    padding: 14px 20px;
+    font-size: 0.7rem;
+    border-right: 1px solid var(--light);
+  }
+
+  .phrase-row:first-child .phrase-cell {
+    font-size: 0.58rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--fade);
+    border-color: rgba(255,255,255,0.1);
+  }
+
+  .phrase-cell:last-child { border-right: none; }
+
+  .phrase-jp {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1rem;
+    color: var(--red);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .phrase-kana {
+    font-size: 0.6rem;
+    color: var(--fade);
+    display: block;
+  }
+
+  .cat-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--fade);
+    font-size: 0.55rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--fade);
+    margin-top: 4px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .tracker-layout { grid-template-columns: 1fr; }
+    .week-row { grid-template-columns: 60px 1fr; }
+    .week-row > *:nth-child(3), .week-row > *:nth-child(4) { display: none; }
+    .phrase-row { grid-template-columns: 1fr 1fr; }
+    .phrase-row .phrase-cell:last-child { display: none; }
+    .phrase-row:first-child .phrase-cell:last-child { display: none; }
+    .routine-block { grid-template-columns: 1fr; }
+    .routine-time { font-size: 0.6rem; }
+  }
+
+  @media (max-width: 500px) {
+    header { padding: 40px 0 24px; }
+    .header-stats { display: none; }
+  }
+
+  /* ANIMATIONS */
+  .panel.active > * {
+    animation: fadeSlide 0.3s ease forwards;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo-block">
+      <h1>日本語<span class="jp">nihongo</span></h1>
+      <p>Signal vs. Noise — Language Edition</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat">
+        <div class="stat-num" id="totalXp">0</div>
+        <div class="stat-label">Total XP</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="streakStat">0</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('routine', this)">Daily Routine</button>
+    <button class="tab-btn" onclick="switchTab('curriculum', this)">Curriculum</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">Flashcards</button>
+    <button class="tab-btn" onclick="switchTab('phrases', this)">Phrases</button>
+    <button class="tab-btn" onclick="switchTab('challenges', this)">Challenges</button>
+    <button class="tab-btn" onclick="switchTab('tracker', this)">Tracker</button>
+  </nav>
+
+  <!-- ========================
+       PANEL 1: DAILY ROUTINE
+  ======================== -->
+  <div id="routine" class="panel active">
+    <div class="section-title">Daily Practice</div>
+    <div class="section-jp">まいにちのれんしゅう — 30–45 min total</div>
+
+    <div class="routine-grid">
+      <div class="routine-block">
+        <div class="routine-time">MORNING<br>5–10 min</div>
+        <div class="routine-content">
+          <strong>Hiragana/Katakana Flashcards</strong>
+          <span>Review kana with SRS. Read aloud each character.</span>
+          <div><span class="tag tag-kana">Kana</span> <span class="tag tag-review">SRS</span></div>
+        </div>
+        <div class="routine-jp">あ か さ</div>
+      </div>
+
+      <div class="routine-block">
+        <div class="routine-time">MORNING<br>10–15 min</div>
+        <div class="routine-content">
+          <strong>10 New Vocab Words (Anki)</strong>
+          <span>Core 2k/6k deck or JLPT N5 list. Build mental images.</span>
+          <div><span class="tag tag-vocab">Vocab</span></div>
+        </div>
+        <div class="routine-jp">言葉</div>
+      </div>
+
+      <div class="routine-block">
+        <div class="routine-time">MIDDAY<br>10–15 min</div>
+        <div class="routine-content">
+          <strong>Grammar Point of the Day</strong>
+          <span>One grammar pattern. Write 3 original sentences with it.</span>
+          <div><span class="tag tag-grammar">Grammar</span></div>
+        </div>
+        <div class="routine-jp">文法</div>
+      </div>
+
+      <div class="routine-block">
+        <div class="routine-time">EVENING<br>10 min</div>
+        <div class="routine-content">
+          <strong>Shadowing / Listening</strong>
+          <span>Anime, podcast, or YouTube (JapanesePod101, Comprehensible Japanese).</span>
+          <div><span class="tag tag-listen">Listen</span> <span class="tag tag-speak">Shadow</span></div>
+        </div>
+        <div class="routine-jp">聞く</div>
+      </div>
+
+      <div class="routine-block">
+        <div class="routine-time">NIGHT<br>5 min</div>
+        <div class="routine-content">
+          <strong>Daily Journal — 3 Lines in Japanese</strong>
+          <span>Write what you did today. Use learned vocab + grammar patterns.</span>
+          <div><span class="tag tag-review">Writing</span></div>
+        </div>
+        <div class="routine-jp">日記</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================
+       PANEL 2: CURRICULUM
+  ======================== -->
+  <div id="curriculum" class="panel">
+    <div class="section-title">90-Day Curriculum</div>
+    <div class="section-jp">きゅうじゅうにち — three phases to N5 foundation</div>
+
+    <div class="phase-block">
+      <div class="phase-header">
+        <h3>Phase I — Foundation</h3>
+        <span>Week 1–4 · Days 1–30</span>
+      </div>
+      <div class="phase-body">
+        <div class="week-row">
+          <div><div class="week-num">01</div></div>
+          <div><strong>Kana</strong>Hiragana rows あ–な. Write each 10×. Recognize on sight.</div>
+          <div><strong>Vocab</strong>Numbers 1–100, days of week, colors, greetings.</div>
+          <div><strong>Grammar</strong>です/ます form. Sentence: Subject + Verb.</div>
+        </div>
+        <div class="week-row">
+          <div><div class="week-num">02</div></div>
+          <div><strong>Kana</strong>Hiragana rows は–ん + dakuten. Master full hiragana.</div>
+          <div><strong>Vocab</strong>Body parts, family words, common verbs (食べる、飲む、行く).</div>
+          <div><strong>Grammar</strong>Particle は and が. Topic vs. subject.</div>
+        </div>
+        <div class="week-row">
+          <div><div class="week-num">03</div></div>
+          <div><strong>Kana</strong>Katakana rows ア–ナ. Start recognizing loanwords.</div>
+          <div><strong>Vocab</strong>Food, drink, restaurant vocab. 50 core nouns.</div>
+          <div><strong>Grammar</strong>Particles を、に、で、へ. Location and direction.</div>
+        </div>
+        <div class="week-row">
+          <div><div class="week-num">04</div></div>
+          <div><strong>Kana</strong>Katakana complete. Combination sounds (きゃ、しゅ etc.).</div>
+          <div><strong>Vocab</strong>Adjectives (い-adj and な-adj). 40 common adjectives.</div>
+          <div><strong>Grammar</strong>Adjective conjugation. Negative and past forms.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-block">
+      <div class="phase-header">
+        <h3>Phase II — Conversation Scaffolding</h3>
+        <span>Week 5–8 · Days 31–60</span>
+      </div>
+      <div class="phase-body">
+        <div class="week-row">
+          <div><div class="week-num">05</div></div>
+          <div><strong>Kana+</strong>Introduce 30 basic kanji (JLPT N5 set 1). 日月火水木金土.</div>
+          <div><strong>Vocab</strong>Telling time, scheduling phrases, transportation.</div>
+          <div><strong>Grammar</strong>て-form verbs. Connecting sentences with て.</div>
+        </div>
+        <div class="week-row">
+          <div><div class="week-num">06</div></div>
+          <div><strong>Kanji</strong>N5 kanji set 2: 人口目耳手足.</div>
+          <div><strong>Vocab</strong>Shopping, money, asking prices (いくらですか).</div>
+          <div><strong>Grammar</strong>~たい (want to). ~ましょう (let's). Invitations.</div>
+        </div>
+        <div class="week-row">
+          <div><div class="week-num">07</div></div>
+          <div><strong>Kanji</strong>N5 kanji set 3: 上下中大小. Directional kanji.</div>
+          <div><strong>Vocab</strong>Weather, seasons. Basic describing sentences.</div>
+          <div><strong>Grammar</strong>~から (because/from). ~まで (until/to). Reason clauses.</div>
+        </div>
+        <div class="week-row">
+          <div><div class="week-num">08</div></div>
+          <div><strong>Kanji</strong>N5 kanji review. Read short NHK Web Easy sentences.</div>
+          <div><strong>Vocab</strong>Emotions, opinions. 思う、感じる、好き、嫌い.</div>
+          <div><strong>Grammar</strong>~と思います. Expressing opinions politely.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-block">
+      <div class="phase-header">
+        <h3>Phase III — Immersion Ramp</h3>
+        <span>Week 9–13 · Days 61–90</span>
+      </div>
+      <div class="phase-body">
+        <div class="week-row">
+          <div><div class="week-num">09</div></div>
+          <div><strong>Reading</strong>Read 1 NHK Web Easy article per day. Look up max 10 words.</div>
+          <div><strong>Vocab</strong>Situational sets: hospital, school, work, phone calls.</div>
+          <div><strong>Grammar</strong>Conditional ~たら and ~ば forms. If/when sentences.</div>
+        </div>
+        <div class="week-row">
+          <div><div class="week-num">10</div></div>
+          <div><strong>Listening</strong>Watch 1 ep of beginner anime with JP subtitles. Pause and repeat.</div>
+          <div><strong>Vocab</strong>Slang, filler words (えーと、まあ、ちょっと). Natural speech.</div>
+          <div><strong>Grammar</strong>Relative clauses. Noun modification (V + noun).</div>
+        </div>
+        <div class="week-row">
+          <div><div class="week-num">11–12</div></div>
+          <div><strong>Output</strong>Start HelloTalk or Tandem. Write 1 post/day in Japanese.</div>
+          <div><strong>Vocab</strong>Social phrases, agreeing/disagreeing, giving advice.</div>
+          <div><strong>Grammar</strong>~んです (explanatory). ~でしょう (probability). Nuance work.</div>
+        </div>
+        <div class="week-row">
+          <div><div class="week-num">13</div></div>
+          <div><strong>Capstone</strong>Self-introduction video in Japanese. Write and record 90-sec speech.</div>
+          <div><strong>Vocab</strong>Full N5 list review. Test weak spots in Anki.</div>
+          <div><strong>Grammar</strong>Mock JLPT N5 practice test. Identify gaps. Plan next 90 days.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================
+       PANEL 3: FLASHCARDS
+  ======================== -->
+  <div id="flashcards" class="panel">
+    <div class="section-title">Flashcard Drills</div>
+    <div class="section-jp">フラッシュカード — tap to flip</div>
+
+    <div class="flashcard-area">
+      <div class="deck-selector">
+        <button class="deck-btn active" onclick="switchDeck('hiragana', this)">Hiragana</button>
+        <button class="deck-btn" onclick="switchDeck('katakana', this)">Katakana</button>
+        <button class="deck-btn" onclick="switchDeck('vocab', this)">Core Vocab</button>
+        <button class="deck-btn" onclick="switchDeck('phrases', this)">Phrases</button>
+      </div>
+
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-inner" id="cardInner">
+          <div class="card-face card-front">
+            <div class="card-kana" id="cardFront">あ</div>
+            <div class="card-romaji" id="cardRomaji">a</div>
+            <div class="card-hint">tap to reveal</div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-kana" id="cardBack">あ</div>
+            <div class="card-meaning" id="cardMeaning">a</div>
+            <div class="card-romaji" id="cardExample">— Hiragana —</div>
+            <div class="card-hint">how did you do?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-counter" id="cardCounter">Card 1 of 46</div>
+
+      <div class="card-controls">
+        <button class="card-btn bad" onclick="nextCard('bad')">✗ Again</button>
+        <button class="card-btn" onclick="nextCard('skip')">→ Skip</button>
+        <button class="card-btn good" onclick="nextCard('good')">✓ Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================
+       PANEL 4: PHRASES
+  ======================== -->
+  <div id="phrases" class="panel">
+    <div class="section-title">Essential Phrases</div>
+    <div class="section-jp">かんようひょうげん — survival Japanese</div>
+
+    <div class="phrase-list">
+      <div class="phrase-row">
+        <div class="phrase-cell">Japanese</div>
+        <div class="phrase-cell">Reading</div>
+        <div class="phrase-cell">English</div>
+      </div>
+
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">はじめまして。</span><span class="phrase-kana">hajimemashite</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Greetings</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">Nice to meet you.</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">よろしくおねがいします。</span><span class="phrase-kana">yoroshiku onegaishimasu</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Greetings</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">Please treat me well. / Thanks in advance.</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">すみません。</span><span class="phrase-kana">sumimasen</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Essential</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">Excuse me / I'm sorry.</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">わかりません。</span><span class="phrase-kana">wakarimasen</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Essential</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">I don't understand.</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">もう一度言ってください。</span><span class="phrase-kana">mou ichido itte kudasai</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Essential</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">Please say that again.</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">～はどこですか？</span><span class="phrase-kana">~ wa doko desu ka</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Navigation</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">Where is ~?</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">これはいくらですか？</span><span class="phrase-kana">kore wa ikura desu ka</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Shopping</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">How much is this?</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">～をください。</span><span class="phrase-kana">~ wo kudasai</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Shopping</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">Please give me ~.</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">日本語が少しわかります。</span><span class="phrase-kana">nihongo ga sukoshi wakarimasu</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Self</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">I understand a little Japanese.</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">今何時ですか？</span><span class="phrase-kana">ima nanji desu ka</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Time</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">What time is it now?</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">いただきます。</span><span class="phrase-kana">itadakimasu</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Culture</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">Said before eating (gratitude).</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">ごちそうさまでした。</span><span class="phrase-kana">gochisousama deshita</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Culture</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">Said after eating (that was a feast).</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">お名前は何ですか？</span><span class="phrase-kana">onamae wa nan desu ka</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Social</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">What is your name?</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">私の名前は～です。</span><span class="phrase-kana">watashi no namae wa ~ desu</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Social</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">My name is ~.</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-cell"><span class="phrase-jp">頑張ります！</span><span class="phrase-kana">ganbarimasu</span></div>
+        <div class="phrase-cell"><span class="cat-badge">Mindset</span></div>
+        <div class="phrase-cell" style="font-size:0.72rem;color:var(--fade)">I'll do my best!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================
+       PANEL 5: CHALLENGES
+  ======================== -->
+  <div id="challenges" class="panel">
+    <div class="section-title">Weekly Challenges</div>
+    <div class="section-jp">チャレンジ — earn XP for completing tasks</div>
+
+    <div class="challenge-grid">
+      <div class="challenge-card" data-num="01">
+        <div class="challenge-tag">Writing · 50 XP</div>
+        <h3>Write Your Introduction</h3>
+        <p>Write a 5-sentence self-introduction in Japanese. Include your name, where you're from, your hobby, and one goal.</p>
+        <div class="challenge-xp">Reward: <span class="num">50</span> XP</div>
+        <button class="complete-btn" onclick="completeChallenge(this, 50)">Mark Complete</button>
+      </div>
+      <div class="challenge-card" data-num="02">
+        <div class="challenge-tag">Memory · 40 XP</div>
+        <h3>Full Hiragana in One Sitting</h3>
+        <p>Write all 46 hiragana characters from memory without looking. Time yourself. Aim under 3 minutes.</p>
+        <div class="challenge-xp">Reward: <span class="num">40</span> XP</div>
+        <button class="complete-btn" onclick="completeChallenge(this, 40)">Mark Complete</button>
+      </div>
+      <div class="challenge-card" data-num="03">
+        <div class="challenge-tag">Listening · 60 XP</div>
+        <h3>Shadow an Anime Scene</h3>
+        <p>Pick a 1-minute clip. Listen 3×, then shadow out loud matching pitch and rhythm. Record yourself once.</p>
+        <div class="challenge-xp">Reward: <span class="num">60</span> XP</div>
+        <button class="complete-btn" onclick="completeChallenge(this, 60)">Mark Complete</button>
+      </div>
+      <div class="challenge-card" data-num="04">
+        <div class="challenge-tag">Vocab · 30 XP</div>
+        <h3>100 Flashcards, Zero Hints</h3>
+        <p>Go through 100 Anki cards in one session without peeking at the romaji reading. Pure recognition mode.</p>
+        <div class="challenge-xp">Reward: <span class="num">30</span> XP</div>
+        <button class="complete-btn" onclick="completeChallenge(this, 30)">Mark Complete</button>
+      </div>
+      <div class="challenge-card" data-num="05">
+        <div class="challenge-tag">Reading · 70 XP</div>
+        <h3>Read an NHK Easy Article</h3>
+        <p>Read one full NHK Web Easy article. Summarize in English what it was about. Look up any kanji you didn't know.</p>
+        <div class="challenge-xp">Reward: <span class="num">70</span> XP</div>
+        <button class="complete-btn" onclick="completeChallenge(this, 70)">Mark Complete</button>
+      </div>
+      <div class="challenge-card" data-num="06">
+        <div class="challenge-tag">Output · 80 XP</div>
+        <h3>Post on HelloTalk</h3>
+        <p>Write a 3+ sentence post on HelloTalk or LangCorrect in Japanese. Respond to at least one native speaker comment.</p>
+        <div class="challenge-xp">Reward: <span class="num">80</span> XP</div>
+        <button class="complete-btn" onclick="completeChallenge(this, 80)">Mark Complete</button>
+      </div>
+      <div class="challenge-card" data-num="07">
+        <div class="challenge-tag">Streak · 100 XP</div>
+        <h3>7-Day Unbroken Study Streak</h3>
+        <p>Study Japanese every single day for 7 consecutive days. Even 10 minutes counts — consistency is the point.</p>
+        <div class="challenge-xp">Reward: <span class="num">100</span> XP</div>
+        <button class="complete-btn" onclick="completeChallenge(this, 100)">Mark Complete</button>
+      </div>
+      <div class="challenge-card" data-num="08">
+        <div class="challenge-tag">Capstone · 150 XP</div>
+        <h3>Record a 90-Second Intro Video</h3>
+        <p>Record yourself speaking Japanese for 90 seconds — no script allowed after week 8. Post it or just save it.</p>
+        <div class="challenge-xp">Reward: <span class="num">150</span> XP</div>
+        <button class="complete-btn" onclick="completeChallenge(this, 150)">Mark Complete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================
+       PANEL 6: TRACKER
+  ======================== -->
+  <div id="tracker" class="panel">
+    <div class="section-title">Progress Tracker</div>
+    <div class="section-jp">しんちょく — mark each day you study</div>
+
+    <div class="tracker-layout">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--fade)">May 2026</div>
+          <div style="font-size:0.6rem;color:var(--fade)">tap a day to mark studied</div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+
+      <div>
+        <div class="streak-display">
+          <div class="streak-num" id="streakDisplay">0</div>
+          <div class="streak-label">Day Streak</div>
+          <div style="margin-top:16px;font-size:0.6rem;color:var(--fade);letter-spacing:1px;">継続は力なり<br><span style="font-size:0.55rem;opacity:0.7">persistence is power</span></div>
+        </div>
+
+        <div class="xp-bar-section" style="margin-top:16px;">
+          <div class="level-name" id="levelName">Beginner — 初心者</div>
+          <div class="xp-label">
+            <span id="xpCurrent">0 XP</span>
+            <span id="xpNext">100 XP to next level</span>
+          </div>
+          <div class="xp-track">
+            <div class="xp-fill" id="xpFill" style="width:0%"></div>
+          </div>
+          <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="text-align:center;padding:12px;border:1px solid var(--light);">
+              <div style="font-family:'Shippori Mincho',serif;font-size:1.4rem;font-weight:700;" id="daysStudied">0</div>
+              <div style="font-size:0.58rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--fade);margin-top:2px">Days Studied</div>
+            </div>
+            <div style="text-align:center;padding:12px;border:1px solid var(--light);">
+              <div style="font-family:'Shippori Mincho',serif;font-size:1.4rem;font-weight:700;color:var(--gold);" id="totalXpSide">0</div>
+              <div style="font-size:0.58rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--fade);margin-top:2px">Total XP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end container -->
+
+<script>
+// =====================
+// STATE
+// =====================
+let state = {
+  xp: 0,
+  streak: 0,
+  studiedDays: new Set(),
+  currentDeck: 'hiragana',
+  currentCardIndex: 0,
+  cardFlipped: false,
+};
+
+// =====================
+// TABS
+// =====================
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'tracker') buildCalendar();
+}
+
+// =====================
+// FLASHCARD DATA
+// =====================
+const decks = {
+  hiragana: [
+    {front:'あ',romaji:'a',back:'あ',meaning:'a',ex:'Hiragana'},
+    {front:'い',romaji:'i',back:'い',meaning:'i',ex:'Hiragana'},
+    {front:'う',romaji:'u',back:'う',meaning:'u',ex:'Hiragana'},
+    {front:'え',romaji:'e',back:'え',meaning:'e',ex:'Hiragana'},
+    {front:'お',romaji:'o',back:'お',meaning:'o',ex:'Hiragana'},
+    {front:'か',romaji:'ka',back:'か',meaning:'ka',ex:'Hiragana'},
+    {front:'き',romaji:'ki',back:'き',meaning:'ki',ex:'Hiragana'},
+    {front:'く',romaji:'ku',back:'く',meaning:'ku',ex:'Hiragana'},
+    {front:'け',romaji:'ke',back:'け',meaning:'ke',ex:'Hiragana'},
+    {front:'こ',romaji:'ko',back:'こ',meaning:'ko',ex:'Hiragana'},
+    {front:'さ',romaji:'sa',back:'さ',meaning:'sa',ex:'Hiragana'},
+    {front:'し',romaji:'shi',back:'し',meaning:'shi',ex:'Hiragana'},
+    {front:'す',romaji:'su',back:'す',meaning:'su',ex:'Hiragana'},
+    {front:'せ',romaji:'se',back:'せ',meaning:'se',ex:'Hiragana'},
+    {front:'そ',romaji:'so',back:'そ',meaning:'so',ex:'Hiragana'},
+    {front:'た',romaji:'ta',back:'た',meaning:'ta',ex:'Hiragana'},
+    {front:'ち',romaji:'chi',back:'ち',meaning:'chi',ex:'Hiragana'},
+    {front:'つ',romaji:'tsu',back:'つ',meaning:'tsu',ex:'Hiragana'},
+    {front:'て',romaji:'te',back:'て',meaning:'te',ex:'Hiragana'},
+    {front:'と',romaji:'to',back:'と',meaning:'to',ex:'Hiragana'},
+    {front:'な',romaji:'na',back:'な',meaning:'na',ex:'Hiragana'},
+    {front:'に',romaji:'ni',back:'に',meaning:'ni',ex:'Hiragana'},
+    {front:'ぬ',romaji:'nu',back:'ぬ',meaning:'nu',ex:'Hiragana'},
+    {front:'ね',romaji:'ne',back:'ね',meaning:'ne',ex:'Hiragana'},
+    {front:'の',romaji:'no',back:'の',meaning:'no',ex:'Hiragana'},
+    {front:'は',romaji:'ha',back:'は',meaning:'ha',ex:'Hiragana'},
+    {front:'ひ',romaji:'hi',back:'ひ',meaning:'hi',ex:'Hiragana'},
+    {front:'ふ',romaji:'fu',back:'ふ',meaning:'fu',ex:'Hiragana'},
+    {front:'へ',romaji:'he',back:'へ',meaning:'he',ex:'Hiragana'},
+    {front:'ほ',romaji:'ho',back:'ほ',meaning:'ho',ex:'Hiragana'},
+    {front:'ま',romaji:'ma',back:'ま',meaning:'ma',ex:'Hiragana'},
+    {front:'み',romaji:'mi',back:'み',meaning:'mi',ex:'Hiragana'},
+    {front:'む',romaji:'mu',back:'む',meaning:'mu',ex:'Hiragana'},
+    {front:'め',romaji:'me',back:'め',meaning:'me',ex:'Hiragana'},
+    {front:'も',romaji:'mo',back:'も',meaning:'mo',ex:'Hiragana'},
+    {front:'や',romaji:'ya',back:'や',meaning:'ya',ex:'Hiragana'},
+    {front:'ゆ',romaji:'yu',back:'ゆ',meaning:'yu',ex:'Hiragana'},
+    {front:'よ',romaji:'yo',back:'よ',meaning:'yo',ex:'Hiragana'},
+    {front:'ら',romaji:'ra',back:'ら',meaning:'ra',ex:'Hiragana'},
+    {front:'り',romaji:'ri',back:'り',meaning:'ri',ex:'Hiragana'},
+    {front:'る',romaji:'ru',back:'る',meaning:'ru',ex:'Hiragana'},
+    {front:'れ',romaji:'re',back:'れ',meaning:'re',ex:'Hiragana'},
+    {front:'ろ',romaji:'ro',back:'ろ',meaning:'ro',ex:'Hiragana'},
+    {front:'わ',romaji:'wa',back:'わ',meaning:'wa',ex:'Hiragana'},
+    {front:'を',romaji:'wo',back:'を',meaning:'wo (object marker)',ex:'Hiragana'},
+    {front:'ん',romaji:'n',back:'ん',meaning:'n',ex:'Hiragana'},
+  ],
+  katakana: [
+    {front:'ア',romaji:'a',back:'ア',meaning:'a',ex:'Katakana'},
+    {front:'イ',romaji:'i',back:'イ',meaning:'i',ex:'Katakana'},
+    {front:'ウ',romaji:'u',back:'ウ',meaning:'u',ex:'Katakana'},
+    {front:'エ',romaji:'e',back:'エ',meaning:'e',ex:'Katakana'},
+    {front:'オ',romaji:'o',back:'オ',meaning:'o',ex:'Katakana'},
+    {front:'カ',romaji:'ka',back:'カ',meaning:'ka',ex:'Katakana'},
+    {front:'キ',romaji:'ki',back:'キ',meaning:'ki',ex:'Katakana'},
+    {front:'ク',romaji:'ku',back:'ク',meaning:'ku',ex:'Katakana'},
+    {front:'ケ',romaji:'ke',back:'ケ',meaning:'ke',ex:'Katakana'},
+    {front:'コ',romaji:'ko',back:'コ',meaning:'ko',ex:'Katakana'},
+    {front:'コーヒー',romaji:'koohii',back:'コーヒー',meaning:'coffee',ex:'loanword example'},
+    {front:'テレビ',romaji:'terebi',back:'テレビ',meaning:'television',ex:'loanword example'},
+    {front:'パン',romaji:'pan',back:'パン',meaning:'bread',ex:'loanword example'},
+    {front:'アイスクリーム',romaji:'aisukuriimu',back:'アイスクリーム',meaning:'ice cream',ex:'loanword example'},
+  ],
+  vocab: [
+    {front:'食べる',romaji:'taberu',back:'食べる',meaning:'to eat',ex:'ごはんを食べる — eat a meal'},
+    {front:'飲む',romaji:'nomu',back:'飲む',meaning:'to drink',ex:'みずを飲む — drink water'},
+    {front:'行く',romaji:'iku',back:'行く',meaning:'to go',ex:'がっこうに行く — go to school'},
+    {front:'来る',romaji:'kuru',back:'来る',meaning:'to come',ex:'うちに来る — come home'},
+    {front:'見る',romaji:'miru',back:'見る',meaning:'to see / watch',ex:'えいがを見る — watch a film'},
+    {front:'聞く',romaji:'kiku',back:'聞く',meaning:'to listen / ask',ex:'おんがくを聞く — listen to music'},
+    {front:'話す',romaji:'hanasu',back:'話す',meaning:'to speak / talk',ex:'にほんごを話す'},
+    {front:'書く',romaji:'kaku',back:'書く',meaning:'to write',ex:'てがみを書く — write a letter'},
+    {front:'読む',romaji:'yomu',back:'読む',meaning:'to read',ex:'ほんを読む — read a book'},
+    {front:'好き',romaji:'suki',back:'好き',meaning:'like / fond of',ex:'ねこが好き — I like cats'},
+    {front:'嫌い',romaji:'kirai',back:'嫌い',meaning:'dislike',ex:'にんじんが嫌い'},
+    {front:'大丈夫',romaji:'daijoubu',back:'大丈夫',meaning:'okay / alright / no problem',ex:'大丈夫ですか？'},
+    {front:'少し',romaji:'sukoshi',back:'少し',meaning:'a little / a bit',ex:'少し待ってください'},
+    {front:'たくさん',romaji:'takusan',back:'たくさん',meaning:'a lot / many',ex:'たくさん食べた'},
+    {front:'今日',romaji:'kyou',back:'今日',meaning:'today',ex:'今日は何曜日？'},
+    {front:'明日',romaji:'ashita',back:'明日',meaning:'tomorrow',ex:'明日また来ます'},
+    {front:'昨日',romaji:'kinou',back:'昨日',meaning:'yesterday',ex:'昨日何した？'},
+  ],
+  phrases: [
+    {front:'おはようございます',romaji:'ohayou gozaimasu',back:'おはようございます',meaning:'Good morning',ex:'formal morning greeting'},
+    {front:'こんにちは',romaji:'konnichiwa',back:'こんにちは',meaning:'Hello / Good afternoon',ex:'midday greeting'},
+    {front:'こんばんは',romaji:'konbanwa',back:'こんばんは',meaning:'Good evening',ex:'evening greeting'},
+    {front:'おやすみなさい',romaji:'oyasuminasai',back:'おやすみなさい',meaning:'Good night',ex:'before sleep'},
+    {front:'ありがとうございます',romaji:'arigatou gozaimasu',back:'ありがとうございます',meaning:'Thank you very much',ex:'formal thank you'},
+    {front:'どういたしまして',romaji:'dou itashimashite',back:'どういたしまして',meaning:"You're welcome",ex:'response to thanks'},
+    {front:'ごめんなさい',romaji:'gomen nasai',back:'ごめんなさい',meaning:'I\'m sorry',ex:'sincere apology'},
+    {front:'いってきます',romaji:'ittekimasu',back:'いってきます',meaning:'I\'m heading out',ex:'said when leaving home'},
+    {front:'いってらっしゃい',romaji:'itterasshai',back:'いってらっしゃい',meaning:'Go and come back safe',ex:'response to ittekimasu'},
+    {front:'ただいま',romaji:'tadaima',back:'ただいま',meaning:'I\'m home',ex:'said on returning'},
+    {front:'おかえりなさい',romaji:'okaerinasai',back:'おかえりなさい',meaning:'Welcome back',ex:'response to tadaima'},
+  ]
+};
+
+let currentDeckData = decks.hiragana;
+
+function switchDeck(name, btn) {
+  state.currentDeck = name;
+  state.currentCardIndex = 0;
+  state.cardFlipped = false;
+  currentDeckData = decks[name];
+  document.querySelectorAll('.deck-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  showCard();
+}
+
+function showCard() {
+  const card = currentDeckData[state.currentCardIndex];
+  document.getElementById('cardFront').textContent = card.front;
+  document.getElementById('cardRomaji').textContent = card.romaji;
+  document.getElementById('cardBack').textContent = card.back;
+  document.getElementById('cardMeaning').textContent = card.meaning;
+  document.getElementById('cardExample').textContent = card.ex;
+  document.getElementById('cardCounter').textContent = `Card ${state.currentCardIndex+1} of ${currentDeckData.length}`;
+  document.getElementById('flashcard').classList.remove('flipped');
+  state.cardFlipped = false;
+}
+
+function flipCard() {
+  state.cardFlipped = !state.cardFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', state.cardFlipped);
+}
+
+function nextCard(result) {
+  if (result === 'good') addXP(5);
+  state.currentCardIndex = (state.currentCardIndex + 1) % currentDeckData.length;
+  showCard();
+}
+
+// =====================
+// CHALLENGES
+// =====================
+function completeChallenge(btn, xp) {
+  if (btn.classList.contains('done')) return;
+  btn.classList.add('done');
+  btn.textContent = '✓ Completed';
+  addXP(xp);
+}
+
+// =====================
+// XP + LEVELS
+// =====================
+const levels = [
+  {name:'Beginner — 初心者', threshold:0},
+  {name:'Student — 学生', threshold:100},
+  {name:'Practitioner — 練習生', threshold:300},
+  {name:'Speaker — 話者', threshold:600},
+  {name:'Advanced — 上級者', threshold:1000},
+  {name:'Fluent — 流暢', threshold:1500},
+];
+
+function addXP(amount) {
+  state.xp += amount;
+  updateXPDisplay();
+}
+
+function updateXPDisplay() {
+  document.getElementById('totalXp').textContent = state.xp;
+  document.getElementById('totalXpSide').textContent = state.xp;
+
+  let levelIdx = 0;
+  for (let i = levels.length - 1; i >= 0; i--) {
+    if (state.xp >= levels[i].threshold) { levelIdx = i; break; }
+  }
+
+  const current = levels[levelIdx];
+  const next = levels[levelIdx + 1];
+  const fromCurrent = state.xp - current.threshold;
+  const toNext = next ? next.threshold - current.threshold : 500;
+  const pct = next ? Math.min(100, (fromCurrent / toNext) * 100) : 100;
+
+  document.getElementById('levelName').textContent = current.name;
+  document.getElementById('xpCurrent').textContent = `${state.xp} XP`;
+  document.getElementById('xpNext').textContent = next ? `${next.threshold - state.xp} XP to next` : 'Max Level';
+  document.getElementById('xpFill').style.width = pct + '%';
+}
+
+// =====================
+// CALENDAR / TRACKER
+// =====================
+function buildCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = '';
+  const days = ['S','M','T','W','T','F','S'];
+  days.forEach(d => {
+    const h = document.createElement('div');
+    h.className = 'cal-header';
+    h.textContent = d;
+    grid.appendChild(h);
+  });
+
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstDay = new Date(year, month, 1).getDay();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-day empty';
+    grid.appendChild(empty);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const div = document.createElement('div');
+    div.className = 'cal-day';
+    div.textContent = d;
+    const key = `${year}-${month}-${d}`;
+    if (state.studiedDays.has(key)) div.classList.add('studied');
+    if (d === today.getDate()) div.classList.add('today');
+    div.onclick = () => toggleDay(div, key);
+    grid.appendChild(div);
+  }
+
+  updateStreakDisplay();
+}
+
+function toggleDay(el, key) {
+  if (state.studiedDays.has(key)) {
+    state.studiedDays.delete(key);
+    el.classList.remove('studied');
+  } else {
+    state.studiedDays.add(key);
+    el.classList.add('studied');
+    addXP(10);
+  }
+  updateStreakDisplay();
+}
+
+function updateStreakDisplay() {
+  const count = state.studiedDays.size;
+  document.getElementById('daysStudied').textContent = count;
+
+  // simple streak: consecutive days ending today
+  const today = new Date();
+  let streak = 0;
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    if (state.studiedDays.has(key)) streak++;
+    else break;
+  }
+  state.streak = streak;
+  document.getElementById('streakDisplay').textContent = streak;
+  document.getElementById('streakStat').textContent = streak;
+}
+
+// =====================
+// INIT
+// =====================
+showCard();
+updateXPDisplay();
+</script>
+</body>
+</html>
